@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="scan-header">
+    <h1>📷 Live Camera Scan</h1>
+    <p>Capture and analyze documents in real-time using your device's camera.</p>
+  </div>
+
+  <div class="scan-container">
+    <div class="camera-section">
+      <div class="camera-frame">
+        <video id="video" autoplay playsinline width="480" height="360"></video>
+        <canvas id="canvas" width="480" height="360" style="display:none;"></canvas>
+        <div class="camera-overlay">
+          <div class="scan-line"></div>
+          <div class="corner-marker top-left"></div>
+          <div class="corner-marker top-right"></div>
+          <div class="corner-marker bottom-left"></div>
+          <div class="corner-marker bottom-right"></div>
+        </div>
+      </div>
+      
+      <div class="camera-controls">
+        <button id="capture" class="btn btn-primary">
+          <span>📸 Capture & Analyze</span>
+        </button>
+        <button id="retake" class="btn btn-secondary" style="display:none;">
+          <span>🔄 Retake Photo</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scan-instructions">
+      <h3>📋 Instructions</h3>
+      <ul>
+        <li>Ensure good lighting for clear image capture</li>
+        <li>Hold the document steady and flat</li>
+        <li>Position the document within the frame</li>
+        <li>Click "Capture & Analyze" when ready</li>
+      </ul>
+      
+      <div class="scan-tips">
+        <h4>💡 Tips for Best Results</h4>
+        <ul>
+          <li>Use natural lighting when possible</li>
+          <li>Avoid shadows and glare on the document</li>
+          <li>Keep the camera steady during capture</li>
+          <li>Ensure the entire document is visible</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+.scan-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-navy-light) 100%);
+  color: white;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+  opacity: 0.3;
+}
+
+.scan-header h1 {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
+}
+
+.scan-header p {
+  position: relative;
+  z-index: 1;
+  opacity: 0.9;
+  font-size: 1.1em;
+}
+
+.scan-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.camera-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.camera-frame {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  border: 3px solid var(--primary-navy);
+}
+
+.camera-frame video {
+  display: block;
+  border-radius: 12px;
+}
+
+.camera-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--safe-green), transparent);
+  animation: scan 2s linear infinite;
+  box-shadow: 0 0 10px var(--safe-green);
+}
+
+@keyframes scan {
+  0% { top: 0; }
+  100% { top: 100%; }
+}
+
+.corner-marker {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--safe-green);
+  box-shadow: 0 0 10px var(--safe-green);
+}
+
+.corner-marker.top-left {
+  top: 20px;
+  left: 20px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.corner-marker.top-right {
+  top: 20px;
+  right: 20px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.corner-marker.bottom-left {
+  bottom: 20px;
+  left: 20px;
+  border-right: none;
+  border-top: none;
+}
+
+.corner-marker.bottom-right {
+  bottom: 20px;
+  right: 20px;
+  border-left: none;
+  border-top: none;
+}
+
+.camera-controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.scan-instructions {
+  background: var(--bg-card);
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-instructions::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--safe-green), var(--primary-navy));
+  opacity: 0.8;
+}
+
+.scan-instructions h3 {
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scan-instructions ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 2rem;
+}
+
+.scan-instructions li {
+  padding: 0.5rem 0;
+  color: var(--text-secondary);
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.scan-instructions li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--safe-green);
+  font-weight: bold;
+}
+
+.scan-tips {
+  background: rgba(52, 211, 153, 0.05);
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.2);
+}
+
+.scan-tips h4 {
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scan-tips ul {
+  margin-bottom: 0;
+}
+
+.scan-tips li {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .scan-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .camera-frame video {
+    width: 100%;
+    height: auto;
+  }
+  
+  .camera-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>
+
+<script>
+(async function(){
+  const video = document.getElementById('video');
+  const captureBtn = document.getElementById('capture');
+  const retakeBtn = document.getElementById('retake');
+  
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ 
+      video: { 
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        facingMode: 'environment'
+      } 
+    });
+    video.srcObject = stream;
+  } catch(e) { 
+    alert('Camera access denied: ' + e); 
+    return;
+  }
+
+  captureBtn.addEventListener('click', async () => {
+    captureBtn.disabled = true;
+    captureBtn.innerHTML = '<span class="loading"></span> Capturing...';
+    
+    try {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/png');
+      
+      const resp = await fetch("{{ url_for('web.analyze_camera') }}", {
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_base64: dataUrl })
+      });
+      
+      if (resp.ok) {
+        const html = await resp.text();
+        document.open(); 
+        document.write(html); 
+        document.close();
+      } else {
+        throw new Error('Analysis failed');
+      }
+    } catch (error) {
+      alert('Analysis failed: ' + error.message);
+      captureBtn.disabled = false;
+      captureBtn.innerHTML = '<span>📸 Capture & Analyze</span>';
+    }
+  });
+  
+  retakeBtn.addEventListener('click', () => {
+    retakeBtn.style.display = 'none';
+    captureBtn.style.display = 'inline-flex';
+    captureBtn.disabled = false;
+    captureBtn.innerHTML = '<span>📸 Capture & Analyze</span>';
+  });
+})();
+</script>
+{% endblock %} 

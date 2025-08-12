@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h1>Analysis History</h1>
+  
+  {% if analyses %}
+    <div class="history-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Document</th>
+            <th>Date</th>
+            <th>Risk Score</th>
+            <th>Risk Level</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for analysis in analyses %}
+          <tr>
+            <td>{{ analysis.original_filename }}</td>
+            <td>{{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+              <span class="score-badge score-{{ analysis.risk_color.lower() }}">
+                {{ analysis.score }}/100
+              </span>
+            </td>
+            <td>
+              <span class="risk-badge risk-{{ analysis.risk_color.lower() }}">
+                {{ analysis.risk_label }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('web.download_report', record_id=analysis.id) }}" 
+                 class="btn btn-sm btn-secondary">Download Report</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No analysis history found. Start by uploading a document for analysis.</p>
+      <a href="{{ url_for('web.index') }}" class="btn btn-primary">Upload Document</a>
+    </div>
+  {% endif %}
+  
+  <div class="actions">
+    <a href="{{ url_for('web.index') }}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+</section>
+
+<style>
+.history-table {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.history-table table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.history-table th,
+.history-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.history-table th {
+  background: #f8f9fa;
+  font-weight: bold;
+  color: #495057;
+}
+
+.history-table tr:hover {
+  background: #f8f9fa;
+}
+
+.score-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+.score-safe {
+  background: #d4edda;
+  color: #155724;
+}
+
+.score-suspicious {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.score-high-risk {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.risk-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+.risk-safe {
+  background: #28a745;
+  color: white;
+}
+
+.risk-suspicious {
+  background: #ffc107;
+  color: #212529;
+}
+
+.risk-high-risk {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-sm {
+  padding: 4px 8px;
+  font-size: 0.8em;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6c757d;
+}
+
+.empty-state p {
+  margin-bottom: 20px;
+  font-size: 1.1em;
+}
+
+.actions {
+  margin-top: 20px;
+  text-align: center;
+}
+</style>
+{% endblock %} 

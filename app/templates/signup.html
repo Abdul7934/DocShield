@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card" style="max-width:500px;">
+  <h1>Create Account</h1>
+  <form method="post" class="form">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required minlength="3" maxlength="20" 
+             pattern="[a-zA-Z0-9_]+" title="Only letters, numbers, and underscores allowed">
+      <small>3-20 characters, letters, numbers, and underscores only</small>
+    </div>
+    
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="8">
+      <small>Must be at least 8 characters with uppercase, lowercase, digit, and special character</small>
+    </div>
+    
+    <div class="form-group">
+      <label for="confirm_password">Confirm Password</label>
+      <input type="password" id="confirm_password" name="confirm_password" required>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Create Account</button>
+  </form>
+  
+  <div class="text-center" style="margin-top:20px;">
+    <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const password = document.getElementById('password');
+  const confirmPassword = document.getElementById('confirm_password');
+  
+  function validatePassword() {
+    const value = password.value;
+    const hasUpper = /[A-Z]/.test(value);
+    const hasLower = /[a-z]/.test(value);
+    const hasDigit = /\d/.test(value);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(value);
+    const isLongEnough = value.length >= 8;
+    
+    let feedback = [];
+    if (!isLongEnough) feedback.push('At least 8 characters');
+    if (!hasUpper) feedback.push('One uppercase letter');
+    if (!hasLower) feedback.push('One lowercase letter');
+    if (!hasDigit) feedback.push('One digit');
+    if (!hasSpecial) feedback.push('One special character');
+    
+    if (feedback.length > 0) {
+      password.setCustomValidity('Password must contain: ' + feedback.join(', '));
+    } else {
+      password.setCustomValidity('');
+    }
+  }
+  
+  function validateConfirmPassword() {
+    if (password.value !== confirmPassword.value) {
+      confirmPassword.setCustomValidity('Passwords do not match');
+    } else {
+      confirmPassword.setCustomValidity('');
+    }
+  }
+  
+  password.addEventListener('input', validatePassword);
+  confirmPassword.addEventListener('input', validateConfirmPassword);
+  password.addEventListener('input', validateConfirmPassword);
+});
+</script>
+{% endblock %} 
